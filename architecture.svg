@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520" font-family="Arial" font-size="14">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z"/></marker>
+  </defs>
+  <rect width="900" height="520" fill="white"/>
+
+  <!-- lab network -->
+  <rect x="150" y="10" width="740" height="500" fill="none" stroke="red" stroke-dasharray="8,5"/>
+  <text x="160" y="30" fill="red">lab network 172.19.10.0/24</text>
+
+  <rect x="10" y="200" width="110" height="50" fill="none" stroke="black"/>
+  <text x="20" y="230">user browser</text>
+
+  <!-- c5-docker -->
+  <rect x="170" y="45" width="430" height="450" fill="none" stroke="red" stroke-dasharray="8,5"/>
+  <text x="180" y="65">c5-docker 172.19.10.40 (docker host)</text>
+
+  <rect x="190" y="80" width="180" height="50" fill="none" stroke="black"/>
+  <text x="200" y="100">build.sh / deploy.sh</text>
+  <text x="200" y="120">trivy + cosign check</text>
+  <rect x="400" y="80" width="180" height="50" fill="none" stroke="black"/>
+  <text x="410" y="100">registry</text>
+  <text x="410" y="120">127.0.0.1:5000</text>
+
+  <rect x="185" y="155" width="400" height="120" fill="none" stroke="black" stroke-dasharray="3,3"/>
+  <text x="195" y="172">frontnet</text>
+  <rect x="200" y="185" width="150" height="70" fill="none" stroke="black"/>
+  <text x="210" y="205">web (nginx)</text>
+  <text x="210" y="225">:443, tls</text>
+  <rect x="420" y="185" width="150" height="190" fill="none" stroke="black"/>
+  <text x="430" y="205">app (flask)</text>
+
+  <rect x="185" y="295" width="400" height="120" fill="none" stroke="black" stroke-dasharray="3,3"/>
+  <text x="195" y="312">backnet (internal)</text>
+  <rect x="200" y="325" width="150" height="70" fill="none" stroke="black"/>
+  <text x="210" y="345">db (postgres)</text>
+
+  <!-- other hosts -->
+  <rect x="660" y="80" width="210" height="60" fill="none" stroke="black"/>
+  <text x="670" y="102">c5-logs 172.19.10.41</text>
+  <text x="670" y="124">rsyslog server</text>
+  <rect x="660" y="330" width="210" height="60" fill="none" stroke="red" stroke-dasharray="8,5"/>
+  <text x="670" y="352">c5-win 172.19.10.42</text>
+  <text x="670" y="374">root CA, hardened</text>
+
+  <!-- flows -->
+  <line x1="120" y1="225" x2="198" y2="225" stroke="black" marker-end="url(#a)"/>
+  <text x="125" y="215" font-size="12">https</text>
+  <line x1="370" y1="105" x2="398" y2="105" stroke="black" marker-end="url(#a)"/>
+  <line x1="350" y1="220" x2="418" y2="220" stroke="black" marker-end="url(#a)"/>
+  <line x1="420" y1="360" x2="352" y2="360" stroke="black" marker-end="url(#a)"/>
+  <text x="365" y="352" font-size="12">sql</text>
+  <line x1="600" y1="110" x2="658" y2="110" stroke="black" marker-end="url(#a)"/>
+  <text x="605" y="100" font-size="12">logs 514</text>
+  <line x1="765" y1="328" x2="765" y2="142" stroke="black" marker-end="url(#a)"/>
+  <text x="772" y="240" font-size="12">logs 514</text>
+  <line x1="600" y1="350" x2="658" y2="350" stroke="black" marker-end="url(#a)"/>
+  <line x1="658" y1="370" x2="600" y2="370" stroke="black" marker-end="url(#a)"/>
+  <text x="603" y="395" font-size="12">csr / cert</text>
+  <text x="160" y="505" fill="red" font-size="12">red dashed = trust boundary</text>
+</svg>

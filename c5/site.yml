@@ -1,0 +1,16 @@
+---
+- name: Log host
+  hosts: logs
+  become: true
+  roles:
+    - log_server
+
+- name: Docker host
+  hosts: docker
+  become: true
+  roles:
+    - docker
+    - docker_hardening
+    - pipeline
+    - app
+    - log_client

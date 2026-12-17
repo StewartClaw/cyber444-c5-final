@@ -1,0 +1,40 @@
+---
+- name: Folder for secrets, outside the repo
+  ansible.builtin.file:
+    path: /home/stew222/c5-secrets
+    state: directory
+    owner: stew222
+    group: stew222
+    mode: "0700"
+
+- name: Make the database password
+  ansible.builtin.shell: openssl rand -hex 16 > /home/stew222/c5-secrets/db_password
+  args:
+    creates: /home/stew222/c5-secrets/db_password
+
+# temporary cert so nginx can start, replaced by the cert from the windows ca
+- name: Make a temporary tls cert
+  ansible.builtin.command: >
+    openssl req -x509 -newkey rsa:2048 -nodes -days 30 -subj /CN=c5-docker
+    -keyout /home/stew222/c5-secrets/c5-docker.key -out /home/stew222/c5-secrets/c5-docker.crt
+  args:
+    creates: /home/stew222/c5-secrets/c5-docker.crt
+
+# the folder is 0700 so only stew222 and root get in, but userns remap means the
+# container users map to high host uids, so the files themselves have to be readable
+- name: Let the containers read the secret files
+  ansible.builtin.file:
+    path: "/home/stew222/c5-secrets/{{ item }}"
+    mode: "0644"
+  loop:
+    - db_password
+    - c5-docker.crt
+    - c5-docker.key
+
+- name: Make the scripts runnable
+  ansible.builtin.file:
+    path: "{{ playbook_dir }}/app/{{ item }}"
+    mode: "0755"
+  loop:
+    - build.sh
+    - deploy.sh

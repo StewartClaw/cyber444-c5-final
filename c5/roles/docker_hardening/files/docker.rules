@@ -1,0 +1,16 @@
+# -p wa so only writes and attribute changes get logged, without it every read under
+# /var/lib/docker got logged and image builds crawled waiting on the audit backlog
+-w /usr/bin/dockerd -p wa -k docker
+-w /run/containerd -p wa -k docker
+-w /var/lib/docker -p wa -k docker
+-w /etc/docker -p wa -k docker
+-w /etc/docker/daemon.json -p wa -k docker
+-w /usr/lib/systemd/system/docker.service -p wa -k docker
+-w /usr/lib/systemd/system/docker.socket -p wa -k docker
+-w /run/containerd/containerd.sock -p wa -k docker
+-w /etc/containerd/config.toml -p wa -k docker
+-w /usr/bin/containerd -p wa -k docker
+-w /usr/bin/containerd-shim-runc-v2 -p wa -k docker
+-w /usr/bin/runc -p wa -k docker
+# runtime demo, catch writes to read only filesystems that fail
+-a always,exit -F arch=b64 -S open,openat,creat -F exit=-EROFS -k readonly-write

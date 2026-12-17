@@ -1,0 +1,10 @@
+---
+- name: Restart rsyslog
+  ansible.builtin.service:
+    name: rsyslog
+    state: restarted
+
+# systemctl wont restart auditd on rocky, the service command does
+- name: Restart auditd
+  ansible.builtin.command: service auditd restart
+  changed_when: true

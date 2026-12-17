@@ -1,0 +1,101 @@
+---
+# gets the nginx cert signed by the windows ca
+# the key is made on c5-docker and never leaves it, only the csr goes to c5-win
+# ansible-playbook cert.yml
+
+- name: Make the key and csr
+  hosts: docker
+  become: true
+  tasks:
+    - name: Key and csr for c5-docker
+      ansible.builtin.command: >
+        openssl req -new -newkey rsa:2048 -nodes -subj /CN=c5-docker
+        -addext subjectAltName=DNS:c5-docker,IP:172.19.10.40
+        -addext extendedKeyUsage=serverAuth
+        -keyout /home/stew222/c5-secrets/ca-signed.key -out /home/stew222/c5-secrets/c5-docker.csr
+      args:
+        creates: /home/stew222/c5-secrets/c5-docker.csr
+
+    - name: Let ansible read the csr
+      ansible.builtin.file:
+        path: /home/stew222/c5-secrets/c5-docker.csr
+        mode: "0644"
+
+- name: Sign it on the CA
+  hosts: windows
+  tasks:
+    - name: Folder for the scripts
+      ansible.windows.win_file:
+        path: C:\c5
+        state: directory
+
+    - name: Copy the csr over
+      ansible.windows.win_copy:
+        src: /home/stew222/c5-secrets/c5-docker.csr
+        dest: C:\c5\c5-docker.csr
+
+    - name: Copy the signing script
+      ansible.windows.win_copy:
+        src: windows/sign_csr.ps1
+        dest: C:\c5\sign_csr.ps1
+
+    - name: Submit, approve and get the cert
+      ansible.windows.win_shell: C:\c5\sign_csr.ps1
+      args:
+        creates: C:\c5\c5-docker.crt
+      register: out
+
+    - name: Show it
+      ansible.builtin.debug:
+        var: out.stdout_lines
+
+    # quotes matter, powershell splits -ca.cert into two args without them
+    - name: Export the root cert so linux can trust it
+      ansible.windows.win_shell: |
+        certutil '-ca.cert' C:\c5\c5-root.cer
+        certutil -encode C:\c5\c5-root.cer C:\c5\c5-root.crt
+      args:
+        creates: C:\c5\c5-root.crt
+
+    - name: Bring the certs back
+      ansible.builtin.fetch:
+        src: "C:\\c5\\{{ item }}"
+        dest: "{{ playbook_dir }}/certs/"
+        flat: true
+      loop:
+        - c5-docker.crt
+        - c5-root.crt
+
+- name: Put the cert on nginx
+  hosts: docker
+  become: true
+  tasks:
+    - name: Trust the c5 root on c5-docker
+      ansible.builtin.copy:
+        src: certs/c5-root.crt
+        dest: /etc/pki/ca-trust/source/anchors/c5-root.crt
+        mode: "0644"
+      notify: Update trust
+
+    - name: Swap in the signed cert
+      ansible.builtin.copy:
+        src: certs/c5-docker.crt
+        dest: /home/stew222/c5-secrets/c5-docker.crt
+        mode: "0644"
+      register: crt
+
+    - name: Swap in the matching key
+      ansible.builtin.copy:
+        src: /home/stew222/c5-secrets/ca-signed.key
+        dest: /home/stew222/c5-secrets/c5-docker.key
+        remote_src: true
+        mode: "0644"
+
+    # secrets are bind mounted files, a restart keeps the old file so recreate it
+    - name: Recreate web so it loads the new cert
+      ansible.builtin.command: docker compose -f {{ playbook_dir }}/app/compose.yml up -d --no-deps --force-recreate web
+      when: crt.changed
+
+  handlers:
+    - name: Update trust
+      ansible.builtin.command: update-ca-trust

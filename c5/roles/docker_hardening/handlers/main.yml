@@ -1,0 +1,10 @@
+---
+- name: Restart docker
+  ansible.builtin.service:
+    name: docker
+    state: restarted
+
+# auditd won't take a systemctl restart on rocky, augenrules loads the rules instead
+- name: Load audit rules
+  ansible.builtin.command: augenrules --load
+  changed_when: true

@@ -1,0 +1,17 @@
+C5-WIN  12/15/2026 20:40:20
+
+Control                     Expected            Actual              Result
+-------                     --------            ------              ------
+Minimum password length     14 or more          0                   FAIL
+Password complexity         1 (enabled)         1                   PASS
+Account lockout threshold   5 or fewer, not 0   0                   FAIL
+Guest account               0 (disabled)        0                   PASS
+SMBv1 server                False               False               PASS
+Firewall, all profiles      all on              all on              PASS
+LAN Manager auth level      5 (NTLMv2 only)     not set             FAIL
+Audit Logon                 Success and Failure Success and Failure PASS
+Audit Credential Validation Success and Failure Success             FAIL
+Security log max size (KB)  196608 or more      20480               FAIL
+
+
+5 of 10 pass

@@ -1,0 +1,11 @@
+output of windows/sign_csr.ps1 on c5-win, from the first ansible-playbook cert.yml run, 2026-12-15
+
+RequestId: 2
+RequestId: "2"
+Certificate request is pending: Taken Under Submission (0)
+request id is 2
+Certificate issued.
+CertUtil: -resubmit command completed successfully.
+RequestId: 2
+RequestId: "2"
+Certificate retrieved(Issued) Issued  Resubmitted by C5-WIN\Administrator

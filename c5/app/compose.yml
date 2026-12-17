@@ -1,0 +1,82 @@
+services:
+  web:
+    image: ${WEB_IMAGE:-localhost:5000/c5-web:1.0}
+    ports:
+      - "172.19.10.40:443:8443"
+    networks:
+      - frontnet
+    secrets:
+      - tls_cert
+      - tls_key
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+    cpus: 0.5
+    pids_limit: 100
+    restart: on-failure:5
+
+  app:
+    image: ${APP_IMAGE:-localhost:5000/c5-app:1.0}
+    networks:
+      - frontnet
+      - backnet
+    secrets:
+      - db_password
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 100
+    restart: on-failure:5
+
+  db:
+    image: ${DB_IMAGE:-localhost:5000/c5-db:1.0}
+    networks:
+      - backnet
+    environment:
+      POSTGRES_USER: c5
+      POSTGRES_DB: c5
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/run/postgresql
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    cpus: 1
+    pids_limit: 200
+    restart: on-failure:5
+
+networks:
+  frontnet:
+  backnet:
+    internal: true
+
+# files live outside the repo, made by the app role in site.yml
+secrets:
+  db_password:
+    file: /home/stew222/c5-secrets/db_password
+  tls_cert:
+    file: /home/stew222/c5-secrets/c5-docker.crt
+  tls_key:
+    file: /home/stew222/c5-secrets/c5-docker.key
+
+volumes:
+  db-data:

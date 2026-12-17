@@ -1,0 +1,9 @@
+---
+# everything on c5-win
+# ansible-playbook win.yml
+- name: Windows host
+  hosts: windows
+  roles:
+    - win_hardening
+    - win_ca
+    - win_logship

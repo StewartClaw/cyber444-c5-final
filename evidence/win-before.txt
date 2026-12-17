@@ -1,0 +1,17 @@
+C5-WIN  12/15/2026 20:41:56
+
+Control                     Expected            Actual      Result
+-------                     --------            ------      ------
+Minimum password length     14 or more          0           FAIL  
+Password history            24 or more          0           FAIL  
+Account lockout threshold   5 or fewer, not 0   0           FAIL  
+Account lockout duration    15 or more          not set     FAIL  
+SMB server signing required True                False       FAIL  
+Hide last signed in user    1                   0           FAIL  
+LAN Manager auth level      5 (NTLMv2 only)     not set     FAIL  
+Audit Process Creation      Success             No Auditing FAIL  
+Audit Credential Validation Success and Failure Success     FAIL  
+Security log max size (KB)  196608 or more      20480       FAIL  
+
+
+0 of 10 pass

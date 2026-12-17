@@ -1,0 +1,31 @@
+---
+# runs the 10 control check on c5-win and saves the output
+# ansible-playbook win_check.yml -e stage=before   (or stage=after)
+- name: Check the windows controls
+  hosts: windows
+  tasks:
+    - name: Folder for the scripts
+      ansible.windows.win_file:
+        path: C:\c5
+        state: directory
+
+    - name: Copy the check script
+      ansible.windows.win_copy:
+        src: windows/check_controls.ps1
+        dest: C:\c5\check_controls.ps1
+
+    - name: Run it
+      ansible.windows.win_shell: C:\c5\check_controls.ps1
+      register: out
+      changed_when: false
+
+    - name: Show it
+      ansible.builtin.debug:
+        var: out.stdout_lines
+
+    - name: Save it on the controller
+      ansible.builtin.copy:
+        content: "{{ out.stdout }}"
+        dest: "{{ playbook_dir }}/evidence/win-{{ stage }}.txt"
+        mode: "0644"
+      delegate_to: localhost

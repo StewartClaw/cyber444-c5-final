@@ -1,0 +1,22 @@
+---
+# cis docker benchmark v1.6.0 section 2 settings
+- name: Make /etc/docker
+  ansible.builtin.file:
+    path: /etc/docker
+    state: directory
+    mode: "0755"
+
+- name: Docker daemon settings
+  ansible.builtin.copy:
+    src: daemon.json
+    dest: /etc/docker/daemon.json
+    mode: "0644"
+  notify: Restart docker
+
+# section 1.1 audit rules
+- name: Audit rules for docker
+  ansible.builtin.copy:
+    src: docker.rules
+    dest: /etc/audit/rules.d/docker.rules
+    mode: "0600"
+  notify: Load audit rules

@@ -1,0 +1,28 @@
+---
+- name: Install rsyslog and the audit syslog plugin
+  ansible.builtin.dnf:
+    name:
+      - rsyslog
+      - audispd-plugins
+    state: present
+
+- name: Forward logs to c5-logs
+  ansible.builtin.copy:
+    src: forward.conf
+    dest: /etc/rsyslog.d/forward.conf
+    mode: "0644"
+  notify: Restart rsyslog
+
+# audit events (like the blocked mount in the runtime demo) only reach syslog through this plugin
+- name: Send audit events to syslog
+  ansible.builtin.lineinfile:
+    path: /etc/audit/plugins.d/syslog.conf
+    regexp: '^active'
+    line: active = yes
+  notify: Restart auditd
+
+- name: Start rsyslog
+  ansible.builtin.service:
+    name: rsyslog
+    state: started
+    enabled: true

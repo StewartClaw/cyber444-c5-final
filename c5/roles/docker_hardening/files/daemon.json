@@ -1,0 +1,11 @@
+{
+  "icc": false,
+  "userns-remap": "default",
+  "log-driver": "journald",
+  "log-opts": {
+    "tag": "{{.Name}}"
+  },
+  "no-new-privileges": true,
+  "live-restore": true,
+  "userland-proxy": false
+}

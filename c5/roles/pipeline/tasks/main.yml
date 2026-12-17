@@ -1,0 +1,25 @@
+---
+- name: Add the trivy repo
+  ansible.builtin.yum_repository:
+    name: trivy
+    description: Trivy
+    baseurl: https://aquasecurity.github.io/trivy-repo/rpm/releases/$basearch/
+    gpgkey: https://aquasecurity.github.io/trivy-repo/rpm/public.key
+    gpgcheck: true
+
+- name: Install trivy
+  ansible.builtin.dnf:
+    name: trivy
+    state: present
+
+# cosign rpm from the github release, it isnt in any rocky repo
+- name: Install cosign
+  ansible.builtin.dnf:
+    name: https://github.com/sigstore/cosign/releases/download/v2.4.1/cosign-2.4.1-1.x86_64.rpm
+    disable_gpg_check: true
+    state: present
+
+- name: Start the registry
+  ansible.builtin.command: docker compose -f {{ playbook_dir }}/registry/compose.yml up -d
+  register: out
+  changed_when: "'Started' in out.stderr"

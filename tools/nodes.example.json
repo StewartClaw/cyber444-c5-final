@@ -1,0 +1,5 @@
+{
+  "pve1": {"host": "172.19.10.2", "password": "REPLACE_ME"},
+  "pve2": {"host": "172.19.10.3", "password": "REPLACE_ME"},
+  "pve3": {"host": "172.19.10.4", "password": "REPLACE_ME"}
+}

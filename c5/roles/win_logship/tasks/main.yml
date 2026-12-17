@@ -1,0 +1,25 @@
+---
+# ships the windows Security and System logs to rsyslog on c5-logs
+# nxlog ce needs a business account to download now, so this is a small powershell script instead
+
+# c5-win came up on pacific time and the rocky hosts are on utc, syslog lines dont carry a
+# timezone so the windows events would look 8 hours off on c5-logs
+- name: Same timezone as the linux hosts
+  ansible.windows.win_timezone:
+    timezone: UTC
+
+- name: Folder for the scripts
+  ansible.windows.win_file:
+    path: C:\c5
+    state: directory
+
+- name: Copy the shipping script
+  ansible.windows.win_copy:
+    src: "{{ playbook_dir }}/windows/ship_events.ps1"
+    dest: C:\c5\ship_events.ps1
+
+# runs as system so it can read the Security log
+- name: Run it every minute
+  ansible.windows.win_command: >
+    schtasks /create /f /tn c5-ship-events /ru SYSTEM /sc minute /mo 1
+    /tr "powershell -NoProfile -ExecutionPolicy Bypass -File C:\c5\ship_events.ps1"

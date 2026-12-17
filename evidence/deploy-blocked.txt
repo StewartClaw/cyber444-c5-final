@@ -1,0 +1,16 @@
+PS C:\Users\stewa\Documents\Projects\CYBER444> ssh -t c5-docker 'sudo WEB_IMAGE=localhost:5000/c5-vuln:1.0 c5/app/deploy.sh 2>&1 | grep -e checking -e Total -e BLOCKED'
+checking localhost:5000/c5-db:1.0
+checking localhost:5000/c5-vuln:1.0
+Total: 135 (HIGH: 98, CRITICAL: 37)
+BLOCKED: localhost:5000/c5-vuln:1.0 has high or critical vulnerabilities
+Connection to 172.19.10.40 closed.
+PS C:\Users\stewa\Documents\Projects\CYBER444> ssh -t c5-docker 'sudo docker build -q --label unsigned=yes -t localhost:5000/c5-unsigned:1.0 c5/app/web && sudo docker push -q localhost:5000/c5-unsigned:1.0'
+sha256:939d1aa359367c7789cea1bf5c19e5864a1a72fd8c100c4275b37e3412fba62d
+localhost:5000/c5-unsigned:1.0
+Connection to 172.19.10.40 closed.
+PS C:\Users\stewa\Documents\Projects\CYBER444> ssh -t c5-docker 'sudo WEB_IMAGE=localhost:5000/c5-unsigned:1.0 c5/app/deploy.sh 2>&1 | grep -e checking -e Total -e BLOCKED -e Error'
+checking localhost:5000/c5-db:1.0
+checking localhost:5000/c5-unsigned:1.0
+Error: no signatures found
+BLOCKED: localhost:5000/c5-unsigned:1.0 does not have a valid signature
+Connection to 172.19.10.40 closed.

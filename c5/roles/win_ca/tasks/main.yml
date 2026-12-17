@@ -1,0 +1,22 @@
+---
+# c5-win becomes a standalone root ca, it signs the nginx cert for c5-docker
+
+- name: Install the AD CS role
+  ansible.windows.win_feature:
+    name: ADCS-Cert-Authority
+    include_management_tools: true
+
+# certlog only shows up once the ca is set up, so the second run skips this
+- name: Set up the root CA
+  ansible.windows.win_shell: >
+    Install-AdcsCertificationAuthority -CAType StandaloneRootCA
+    -CACommonName 'C5 Root CA' -KeyLength 2048 -HashAlgorithmName SHA256
+    -ValidityPeriod Years -ValidityPeriodUnits 5 -Force
+  args:
+    creates: C:\Windows\System32\CertLog
+
+- name: Make sure certsvc is running
+  ansible.windows.win_service:
+    name: certsvc
+    state: started
+    start_mode: auto
